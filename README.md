@@ -4,9 +4,32 @@ Quick POC for testing [Harmony batch correction](https://rapids-singlecell.readt
 
 ## Installation
 
+### NixOS (with flake)
+
+The flake provides a development environment with pixi and NVIDIA GPU support:
+
 ```bash
-pixi install
+nix develop          # Enter development shell (provides pixi + NVIDIA libraries)
+pixi install         # Install Python dependencies
+pixi shell           # Activate RAPIDS environment
 ```
+
+All commands below should be run within `nix develop`.
+
+### Non-NixOS
+
+```bash
+pixi install         # Install pixi and dependencies directly
+pixi shell           # Activate RAPIDS environment
+```
+
+## Project Structure
+
+This project uses pixi with a feature-based environment approach (defined in `pyproject.toml`):
+
+- **RAPIDS environment** (default): GPU-accelerated batch correction with Python 3.13, RAPIDS 25.8, CUDA 12.9, numpy 2.x
+- Dependencies managed via conda (RAPIDS ecosystem) and PyPI (copairs-runner, rapids-singlecell)
+- NixOS flake provides pixi and sets up NVIDIA library paths for GPU access
 
 ## Test with JUMP data
 
@@ -76,7 +99,7 @@ duckdb < scripts/compare.sql
 
 Output:
 
-```
+```text
 Step 1: Row/ID sanity check
 ┌────────────┬──────────────┐
 │ total_rows │ matching_ids │
@@ -102,10 +125,10 @@ Step 3: P-value agreement
 
 ## Addendum
 
-Code: https://github.com/shntnu/harmonypy/tree/v0.0.10-shntnu.1 (run without the gpu acceleration)
-Time: ~11h 
+Code: <https://github.com/shntnu/harmonypy/tree/v0.0.10-shntnu.1> (run without the gpu acceleration)
+Time: ~11h
 
-```
+```text
 Execute 1 jobs...
 [Sun Aug 24 23:45:44 2025]
 localrule harmony:
@@ -120,10 +143,10 @@ localrule harmony:
 Finished jobid: 2 (Rule: harmony)
 ```
 
-Code: https://github.com/shntnu/harmonyrsc
+Code: <https://github.com/shntnu/harmonyrsc>
 Time: 2m50s
 
-```
+```text
 time pixi run python harmonyrsc.py ../jump-profiling-recipe/outputs/compound_no_source7/profiles_var_mad_int_featselect.pa
 rquet ../jump-profiling-recipe/outputs/compound_no_source7/profiles_var_mad_int_featselect_harmony_rsc.parquet Metadata_Batch
 Original shape: (754741, 758)
